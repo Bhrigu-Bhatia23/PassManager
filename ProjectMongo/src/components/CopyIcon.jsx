@@ -1,0 +1,117 @@
+import { motion, useAnimation } from "framer-motion";
+import {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+} from "react";
+
+const DEFAULT_TRANSITION = {
+  type: "spring",
+  stiffness: 160,
+  damping: 17,
+  mass: 1,
+};
+
+const CopyIcon = forwardRef(
+  (
+    { onMouseEnter, onMouseLeave, className, size = 28, ...props },
+    ref
+  ) => {
+    const controls = useAnimation();
+    const isControlledRef = useRef(false);
+
+    useImperativeHandle(ref, () => {
+      isControlledRef.current = true;
+
+      return {
+        startAnimation: () => controls.start("animate"),
+        stopAnimation: () => controls.start("normal"),
+      };
+    });
+
+    const handleMouseEnter = useCallback(
+      (e) => {
+        if (isControlledRef.current) {
+          onMouseEnter?.(e);
+        } else {
+          controls.start("animate");
+        }
+      },
+      [controls, onMouseEnter]
+    );
+
+    const handleMouseLeave = useCallback(
+      (e) => {
+        if (isControlledRef.current) {
+          onMouseLeave?.(e);
+        } else {
+          controls.start("normal");
+        }
+      },
+      [controls, onMouseLeave]
+    );
+
+    return (
+      <div
+        className={className}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        {...props}
+      >
+        <svg
+          fill="none"
+          height={size}
+          width={size}
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <motion.rect
+            animate={controls}
+            transition={DEFAULT_TRANSITION}
+            variants={{
+              normal: {
+                translateX: 0,
+                translateY: 0,
+              },
+              animate: {
+                translateX: -3,
+                translateY: -3,
+              },
+            }}
+            x="8"
+            y="8"
+            width="14"
+            height="14"
+            rx="2"
+            ry="2"
+          />
+
+          <motion.path
+            animate={controls}
+            transition={DEFAULT_TRANSITION}
+            variants={{
+              normal: {
+                x: 0,
+                y: 0,
+              },
+              animate: {
+                x: 3,
+                y: 3,
+              },
+            }}
+            d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+          />
+        </svg>
+      </div>
+    );
+  }
+);
+
+CopyIcon.displayName = "CopyIcon";
+
+export default CopyIcon;
